@@ -1,0 +1,68 @@
+登录的实现：自定义注解+aop，容器捞鱼
+
+@Around("execution(* com.atguigu.tingshu.*.api.*.*(..)) && @annotation(wwyzLoginLogin)" )
+
+execution(* com.atguigu.tingshu.*.api.*.*(..))
+第1个*为访问权限符号，为全可以访问，tingshu.*表式任意包下的api，api.*为api下的所有类，*.*为类下面的所有方法，（..）为所有参数都可以实现
+
+execution即为切入点，指定再那个位置进行切入
+
+自定义注解的上面的注解：@Target({ElementType.METHOD})   //注解使用在什么地方，方法，类，属性
+		       @Retention(RetentionPolicy.RUNTIME) //在什么时候起作用
+
+aop的三个必备知识：切入点-》实际增强的地方
+		增强（通知）-》以什么形式增强功能
+		切面-》创建切面类，把增强的应用到切入点过程
+
+
+根据token来判断的操作，生成token的方式：1，雪花算法。2.UUID的实现唯一标识
+
+token传给Cookie来进行传入给后端，但cookie存储再客户端，声明周期再页面的关闭时会消失，cookie不能直接传递信息到后端，只能将信息传递到请求头上面来进行传出token
+
+为什么选择请求头而不选择请求体？
+	因为get请求不能发送请求体，所有选择请求头
+
+**问题3：http协议组成**
+
+* 请求：请求行、请求头、请求体（get提交方式没有请求体）
+* 响应：响应行、响应头、响应体
+
+cookie的增强版为localStorage，他们的区别时：localstorage的存储数据更大，Cookie可能只能存储8kb的数据大小
+
+（1）cookie客户端技术，数据存储客户端里面
+
+（2）cookie默认是会话级别的，设置有效时间每次发送请求都会自动携带cookie值
+
+（3）cookie默认不能跨域传递的每次请求之前，把cookie值获取出来放到请求头里面再进行请求发送
+
+
+ProceedingJoinPoint类是为了获取被增强的方法所有信息，包含执行被增强的方法
+
+因为切面类的方法，不是controller，这个方法参数中没有HttpServletRequest，想办法获取到HttpServletRequest对象
+
+ RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
+
+        ServletRequestAttributes sra = (ServletRequestAttributes) requestAttributes;
+        
+        HttpServletRequest request = sra.getRequest();
+
+拿去自定义配置文件中的信息：1，@value。
+			2，@configurationPropertise（prefix=""）
+
+rabbitMQ里面的交换机的作用：用来分发消息的作用，不能存储消息数据，存储数据再队列中
+
+                                                routiekey的作用，用来根据路由来匹配分发消息给那个队列的作用
+
+UUID.randomUUID()的默认生成的token值里面有_的特殊符号，需要我们使用replaceAll("_","")方法来进行替换的操作。
+
+
+作为发送者端发送数据，让接收者进行接收的操作
+rabbitService.sendMessage(MqConst.EXCHANGE_USER,
+                    MqConst.ROUTING_USER_REGISTER,
+                    userInfo.getId());
+
+
+mysql本质是存储一个文件，有io瓶颈，而redis的内存存储没有io瓶颈
+
+innDB的持久化存储再.idb为后缀的文件，它的索引，数据，数据库结构都存储在同一个文件中
+

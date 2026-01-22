@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+
+<mapper namespace="com.atguigu.tingshu.album.mapper.BaseAttributeMapper">
+<resultMap id="baseAttributeMap" type="com.atguigu.tingshu.model.album.BaseAttribute" autoMapping="true">
+    <!--id:表示主键 property：表示实体类的属性名 column：表示通过sql 执行以后查询出来的字段名-->
+    <id property="id" column="id"></id>
+<!--    property="id"映射的是数据库的字段，column调用的是java的实体类对象的属性&ndash;&gt;-->
+<!--    <result property="id" column="id"></result>-->
+    <!--mybatis 如何配置一对多-->
+    <!--ofType : 返回的数据类型-->
+    <collection property="attributeValueList" ofType="com.atguigu.tingshu.model.album.BaseAttributeValue" autoMapping="true">
+        <id property="id" column="attribute_value_id"></id>
+    </collection>
+</resultMap>
+
+    <select id="findAttributeByCategory1Id" resultMap="baseAttributeMap">
+        SELECT ba.id,
+               ba.attribute_name,
+               ba.category1_id,
+               bav.id attribute_value_id,
+               bav.value_name,
+               bav.attribute_id
+        FROM base_attribute ba
+        inner JOIN
+             base_attribute_value bav
+             ON ba.id = bav.attribute_id
+        where ba.category1_id = #{category1Id}
+        ORDER BY ba.id
+    </select>
+</mapper>
+
